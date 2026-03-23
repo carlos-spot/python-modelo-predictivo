@@ -1,14 +1,10 @@
-# Archivo: forecast_cuatrimestres.py
-# Ubicación sugerida:
-# /Users/tu_usuario/proyectos/forecast/forecast_cuatrimestres.py
-# (En Windows: C:\Users\tu_usuario\proyectos\forecast\forecast_cuatrimestres.py)
-
-import pandas as pd
-import numpy as np
-from sklearn.linear_model import LinearRegression
+# Importación de librerías necesarias
+import pandas as pd                     # Para manipulación de datos en DataFrames
+import numpy as np                      # Para operaciones numéricas
+from sklearn.linear_model import LinearRegression  # Modelo de regresión lineal
 
 
-def forecast_from_excel(path_excel):
+def predecir_ventas_desde_excel(ruta_archivo_excel):
     """
     Lee un archivo Excel con columnas:
     - periodo (int)
@@ -16,36 +12,48 @@ def forecast_from_excel(path_excel):
     y predice el siguiente cuatrimestre
     """
 
-    # Leer datos
-    df = pd.read_excel(path_excel)
+    # Leer el archivo Excel y cargarlo en un DataFrame
+    dataframe_ventas = pd.read_excel(ruta_archivo_excel)
 
-    # Validación básica
-    if 'periodo' not in df.columns or 'ventas' not in df.columns:
+    # Validar que las columnas necesarias existan en el archivo
+    if 'periodo' not in dataframe_ventas.columns or 'ventas' not in dataframe_ventas.columns:
         raise ValueError("El archivo debe tener columnas: 'periodo' y 'ventas'")
 
-    # Variables
-    X = df[['periodo']]
-    y = df['ventas']
+    # Seleccionar la variable independiente (feature): periodo
+    variable_independiente = dataframe_ventas[['periodo']]
 
-    # Modelo
-    model = LinearRegression()
-    model.fit(X, y)
+    # Seleccionar la variable dependiente (target): ventas
+    variable_dependiente = dataframe_ventas['ventas']
 
-    # Siguiente periodo
-    next_period = np.array([[df['periodo'].max() + 1]])
+    # Crear una instancia del modelo de regresión lineal
+    modelo_regresion = LinearRegression()
 
-    # Predicción
-    pred = model.predict(next_period)[0]
+    # Entrenar el modelo usando los datos históricos
+    modelo_regresion.fit(variable_independiente, variable_dependiente)
 
-    return pred
+    # Calcular el siguiente periodo (máximo periodo + 1)
+    siguiente_periodo = np.array([[dataframe_ventas['periodo'].max() + 1]])
+
+    # Realizar la predicción para el siguiente periodo
+    prediccion_ventas = modelo_regresion.predict(siguiente_periodo)[0]
+
+    # Retornar el valor de la predicción
+    return prediccion_ventas
 
 
+# Punto de entrada del script
 if __name__ == "__main__":
-    # Ruta del archivo Excel (modificar según tu entorno)
-    path = "ventas.xlsx"
+    
+    # Definir la ruta del archivo Excel (ajustar según tu entorno)
+    ruta_excel = "ventas.xlsx"
 
     try:
-        resultado = forecast_from_excel(path)
-        print(f"Predicción para el siguiente cuatrimestre: {resultado:.2f}")
-    except Exception as e:
-        print(f"Error: {e}")
+        # Ejecutar la función de predicción
+        resultado_prediccion = predecir_ventas_desde_excel(ruta_excel)
+
+        # Mostrar el resultado formateado con 2 decimales
+        print(f"Predicción para el siguiente cuatrimestre: {resultado_prediccion:.2f}")
+
+    except Exception as error:
+        # Manejo de errores mostrando el mensaje correspondiente
+        print(f"Error: {error}")
